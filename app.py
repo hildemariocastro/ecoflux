@@ -8,7 +8,7 @@ import bcrypt
 
 app = Flask(__name__)
 app.secret_key = "ecoflux_ufrpe_secret_key_prod_safe"
-<<<<<<< HEAD
+
 app.config["SESSION_COOKIE_SECURE"] = False
 =======
 app.config["SESSION_COOKIE_SECURE"] = False  
@@ -22,10 +22,7 @@ UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-<<<<<<< HEAD
-=======
-# Tabela de Pontuação Uniforme (10 pontos fixos para qualquer resíduo)
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
+
 PONTUACAO_RESIDUOS = {
     "VIDRO": 10,
     "PLASTICO": 10,
@@ -34,7 +31,6 @@ PONTUACAO_RESIDUOS = {
     "ORGANICO": 10
 }
 
-<<<<<<< HEAD
 FATORES_IMPACTO = {
     "VIDRO": {"kg_item": 0.25, "co2_kg": 0.15, "decomposicao": "> 1.000 anos"},
     "PLASTICO": {"kg_item": 0.03, "co2_kg": 0.06, "decomposicao": "Até 400 anos"},
@@ -255,7 +251,7 @@ def get_db():
     conn.row_factory = sqlite3.Row
     return conn
 
-<<<<<<< HEAD
+
 
 def garantir_coluna_status_reportes(conn):
     colunas = [row["name"] for row in conn.execute("PRAGMA table_info(reportes_zeladoria)").fetchall()]
@@ -288,11 +284,7 @@ def init_db():
         bloqueado_ate TEXT
     )
     """)
-<<<<<<< HEAD
 
-=======
-    
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS pontos_descarte (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -305,11 +297,7 @@ def init_db():
         capacidade_litros INTEGER DEFAULT 200
     )
     """)
-<<<<<<< HEAD
 
-=======
-    
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS descartes (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -330,16 +318,15 @@ def init_db():
         usuario_id INTEGER,
         ponto_id INTEGER,
         tipo_problema TEXT NOT NULL,
-<<<<<<< HEAD
+
         status TEXT DEFAULT 'Aberto',
-=======
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
+
         data_reporte TEXT NOT NULL,
         FOREIGN KEY(usuario_id) REFERENCES usuarios(id),
         FOREIGN KEY(ponto_id) REFERENCES pontos_descarte(id)
     )
     """)
-<<<<<<< HEAD
+
     garantir_coluna_status_reportes(conn)
 
     cursor.execute("""
@@ -352,8 +339,7 @@ def init_db():
         FOREIGN KEY(usuario_id) REFERENCES usuarios(id)
     )
     """)
-=======
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
+
 
     cursor.execute("SELECT COUNT(*) as count FROM pontos_descarte")
     if cursor.fetchone()["count"] == 0:
@@ -372,7 +358,7 @@ def init_db():
     conn.commit()
     conn.close()
 
-<<<<<<< HEAD
+
 
 init_db()
 
@@ -393,7 +379,7 @@ def haversine_distance(lat1, lon1, lat2, lon2):
     c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
     return R * c
 
-<<<<<<< HEAD
+
 
 =======
 >>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
@@ -406,21 +392,15 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
-<<<<<<< HEAD
-
-=======
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
 # --- Rotas de Autenticação ---
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         senha = request.form.get("senha", "")
-<<<<<<< HEAD
 
-=======
-        
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
+
+
         conn = get_db()
         user = conn.execute("SELECT * FROM usuarios WHERE email = ?", (email,)).fetchone()
         agora = datetime.now(timezone.utc)
@@ -474,10 +454,7 @@ def login():
         flash("Usuário não cadastrado.", "danger")
     return render_template("login.html")
 
-<<<<<<< HEAD
 
-=======
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
 @app.route("/cadastro", methods=["POST"])
 def cadastro():
     nome = request.form.get("nome", "").strip()
@@ -507,10 +484,6 @@ def cadastro():
 
     return redirect(url_for("login"))
 
-<<<<<<< HEAD
-
-=======
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
 @app.route("/recuperar-senha", methods=["POST"])
 def recuperar_senha():
     email = request.form.get("email", "").strip().lower()
@@ -522,11 +495,10 @@ def recuperar_senha():
 
     if user:
         novo_hash_str = bcrypt.hashpw(nova_senha.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
-<<<<<<< HEAD
+
         conn.execute("UPDATE usuarios SET senha_hash = ?, falhas_login = 0, bloqueado_ate = NULL WHERE id = ?",
-=======
         conn.execute("UPDATE usuarios SET senha_hash = ?, falhas_login = 0, bloqueado_ate = NULL WHERE id = ?", 
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
+
                      (novo_hash_str, user["id"]))
         conn.commit()
         flash("Senha redefinida com sucesso. Acesse com sua nova chave.", "success")
@@ -536,38 +508,27 @@ def recuperar_senha():
     conn.close()
     return redirect(url_for("login"))
 
-<<<<<<< HEAD
 
-=======
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect(url_for("login"))
 
-<<<<<<< HEAD
 
-=======
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
 # --- Rotas da Aplicação ---
 @app.route("/")
 @login_required
 def index():
     conn = get_db()
     user = conn.execute("SELECT saldo_pontos FROM usuarios WHERE id = ?", (session["user_id"],)).fetchone()
-<<<<<<< HEAD
 
-=======
-    
-    # SEGURANÇA: Se a sessão for de um banco antigo deletado, limpa e manda logar de novo
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
     if not user:
         conn.close()
         session.clear()
         return redirect(url_for("login"))
 
     pontos = conn.execute("SELECT * FROM pontos_descarte WHERE ativo = 1").fetchall()
-<<<<<<< HEAD
+
     impacto_campus = calcular_impacto_campus(conn)
     conn.close()
     return render_template(
@@ -577,20 +538,16 @@ def index():
         impacto_campus=impacto_campus
     )
 
-=======
     conn.close()
     return render_template("index.html", user_pontos=user["saldo_pontos"], pevs=[dict(p) for p in pontos])
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
+
 
 @app.route("/descarte")
 @login_required
 def descarte():
     return render_template("descarte.html")
 
-<<<<<<< HEAD
 
-=======
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
 @app.route("/api/processar-descarte", methods=["POST"])
 @login_required
 def processar_descarte():
@@ -608,11 +565,9 @@ def processar_descarte():
 
     conn = get_db()
     pev = conn.execute("SELECT * FROM pontos_descarte WHERE qr_token = ? AND ativo = 1", (qr_token,)).fetchone()
-<<<<<<< HEAD
 
-=======
     
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
+
     if not pev:
         conn.close()
         return jsonify({"success": False, "message": "Ponto de Entrega Voluntária não reconhecido."}), 404
@@ -621,11 +576,10 @@ def processar_descarte():
     if distancia > 100:
         conn.close()
         return jsonify({
-<<<<<<< HEAD
+
             "success": False,
-=======
+
             "success": False, 
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
             "message": f"Você está a {int(distancia)}m do PEV. Aproxime-se a menos de 100 m para confirmar o descarte."
         }), 403
 
@@ -642,7 +596,6 @@ def processar_descarte():
     """, (session["user_id"], pev["id"], tipo_residuo, filename, pontos, agora_str))
 
     conn.execute("UPDATE usuarios SET saldo_pontos = saldo_pontos + ? WHERE id = ?", (pontos, session["user_id"]))
-<<<<<<< HEAD
     novas_badges = avaliar_e_salvar_badges(conn, session["user_id"])
     conn.commit()
     conn.close()
@@ -654,18 +607,15 @@ def processar_descarte():
         "message": "Descarte homologado com sucesso!"
     })
 
-=======
     conn.commit()
     conn.close()
 
     return jsonify({"success": True, "pontos": pontos, "message": "Descarte homologado com sucesso!"})
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
 
 @app.route("/ranking")
 @login_required
 def ranking():
     conn = get_db()
-<<<<<<< HEAD
     conn.execute("""
         CREATE TABLE IF NOT EXISTS conquistas_usuario (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -740,7 +690,6 @@ def ranking():
 def perfil():
     conn = get_db()
     user = conn.execute("SELECT * FROM usuarios WHERE id = ?", (session["user_id"],)).fetchone()
-<<<<<<< HEAD
     if not user:
         conn.close()
         session.clear()
@@ -782,7 +731,6 @@ def perfil():
 
     historico = conn.execute("""
         SELECT d.*, p.nome as nome_pev
-=======
     historico = conn.execute("""
         SELECT d.*, p.nome as nome_pev 
 >>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
@@ -791,7 +739,6 @@ def perfil():
         WHERE d.usuario_id = ?
         ORDER BY d.id DESC LIMIT 5
     """, (session["user_id"],)).fetchall()
-<<<<<<< HEAD
 
     impacto = calcular_impacto_usuario(conn, session["user_id"])
     badges = obter_badges_usuario(conn, session["user_id"])
@@ -897,11 +844,11 @@ def placas():
     conn.close()
     return render_template("placas.html", pevs=[dict(p) for p in pontos])
 
-<<<<<<< HEAD
+
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=5000)
 =======
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=5000)
->>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
+
