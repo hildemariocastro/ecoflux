@@ -83,11 +83,15 @@
         .then(res => res.json())
         .then(data => {
           if (data.success) {
+<<<<<<< HEAD
             let msg = data.message + " +" + data.pontos + " pontos!";
             if (Array.isArray(data.novas_conquistas) && data.novas_conquistas.length > 0) {
               msg += "\n\nNova(s) insígnia(s) desbloqueada(s): " + data.novas_conquistas.join(", ");
             }
             alert(msg);
+=======
+            alert(data.message + " +" + data.pontos + " pontos!");
+>>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
             window.location.href = "/";
           } else {
             alert("Aviso: " + data.message);
@@ -109,4 +113,8 @@
     );
   });
 </script>
+<<<<<<< HEAD
 {% endblock %}
+=======
+{% endblock %}
+>>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f

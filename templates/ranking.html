@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% block content %}
+<<<<<<< HEAD
 
 <style>
   .podio-grid {
@@ -124,6 +125,8 @@
   {% endif %}
 </div>
 
+=======
+>>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
 <div class="card">
   <h2>Liderança Acadêmica</h2>
   <table class="ranking-table">
@@ -132,12 +135,16 @@
         <th>Pos</th>
         <th>Aluno</th>
         <th>Curso</th>
+<<<<<<< HEAD
         <th>Insígnias</th>
+=======
+>>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
         <th>Pts</th>
       </tr>
     </thead>
     <tbody>
       {% for u in individual %}
+<<<<<<< HEAD
       <tr class="{% if u.id == usuario_atual_id %}linha-destaque{% endif %}">
         <td>
           {% if loop.index == 1 %}🥇 #1
@@ -149,6 +156,12 @@
         <td>{{ u.nome }}</td>
         <td>{{ u.curso }}</td>
         <td>{{ u.total_badges }}</td>
+=======
+      <tr>
+        <td>#{{ loop.index }}</td>
+        <td>{{ u.nome }}</td>
+        <td>{{ u.curso }}</td>
+>>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
         <td>{{ u.saldo_pontos }}</td>
       </tr>
       {% endfor %}
@@ -158,6 +171,7 @@
 
 <div class="card">
   <h2>Placar por Cursos (Intercursos)</h2>
+<<<<<<< HEAD
   {% for c in cursos %}
     <div style="padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.08);">
       <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 0.85rem;">
@@ -179,3 +193,27 @@
 </div>
 
 {% endblock %}
+=======
+  <table class="ranking-table">
+    <thead>
+      <tr>
+        <th>Pos</th>
+        <th>Curso</th>
+        <th>Descartadores</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in cursos %}
+      <tr>
+        <td>#{{ loop.index }}</td>
+        <td>{{ c.curso }}</td>
+        <td>{{ c.total_alunos }}</td>
+        <td>{{ c.total_pontos }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+>>>>>>> ef84121685f8797b2682826936f827b1d04c1a3f
