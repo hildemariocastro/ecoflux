@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Feedbacks de Manutenção</h2>
+  <p style="font-size: 0.85rem; color: var(--texto-suave); margin-bottom: 12px;">
+    Notifique a equipe de zeladoria sobre problemas nos Pontos de Entrega Voluntária (PEVs):
+  </p>
+
+  <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; text-align: center;">
+    <div style="padding: 10px; border-radius: 8px; background: rgba(234, 161, 53, 0.16); border: 1px solid rgba(234, 161, 53, 0.45);">
+      <div style="font-size: 1.15rem; font-weight: 800; color: #9c6306;">{{ contadores.abertos }}</div>
+      <div style="font-size: 0.75rem; font-weight: 600;">Abertos / Em andamento</div>
+    </div>
+    <div style="padding: 10px; border-radius: 8px; background: rgba(46, 125, 50, 0.12); border: 1px solid rgba(46, 125, 50, 0.35);">
+      <div style="font-size: 1.15rem; font-weight: 800; color: var(--verde-folha);">{{ contadores.resolvidos }}</div>
+      <div style="font-size: 0.75rem; font-weight: 600;">Resolvidos</div>
+    </div>
+  </div>
+
+  <form method="POST" action="{{ url_for('manutencao') }}">
+    <div class="form-group">
+      <label for="ponto_id">Ponto de Descarte (PEV)</label>
+      <select name="ponto_id" id="ponto_id" required>
+        <option value="">Selecione o PEV...</option>
+        {% for pev in pevs %}
+          <option value="{{ pev.id }}">{{ pev.nome }} — {{ pev.bloco }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="tipo_problema">Tipo de Ocorrência</label>
+      <select name="tipo_problema" id="tipo_problema" required>
+        <option value="">Selecione o problema...</option>
+        <option value="Lixeira / contentor cheio">Lixeira / contentor cheio</option>
+        <option value="Placa ou QR Code danificado">Placa ou QR Code danificado</option>
+        <option value="Sujeira ou resíduo espalhado">Sujeira ou resíduo espalhado</option>
+        <option value="Dificuldade de acesso / bloqueio">Dificuldade de acesso / bloqueio</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn-primary">Enviar Feedback</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Ocorrências Registradas</h2>
+  {% if reportes %}
+    <ul style="list-style: none; font-size: 0.85rem;">
+      {% for rep in reportes %}
+        <li style="padding: 10px 0; border-bottom: 1px solid #ccc;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <strong>{{ rep.tipo_problema }}</strong>
+            <span style="font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: {% if rep.status == 'Resolvido' %}rgba(46, 125, 50, 0.16){% elif rep.status == 'Em andamento' %}rgba(51, 122, 183, 0.16){% else %}rgba(234, 161, 53, 0.2){% endif %};">
+              {{ rep.status }}
+            </span>
+          </div>
+          <div style="font-size: 0.78rem; margin-top: 3px;">{{ rep.nome_pev }} — {{ rep.bloco }}</div>
+          <div style="font-size: 0.74rem; color: var(--texto-suave); margin-top: 2px;">
+            Por: {{ rep.nome_usuario or 'Usuário' }} • {{ rep.data_reporte }}
+          </div>
+          <form method="POST" action="{{ url_for('atualizar_status_manutencao', reporte_id=rep.id) }}" style="display: flex; gap: 6px; margin-top: 8px; align-items: center;">
+            <select name="status" style="font-size: 0.78rem; padding: 4px 8px; border-radius: 6px;">
+              {% for st in status_opcoes %}
+                <option value="{{ st }}" {% if rep.status == st %}selected{% endif %}>{{ st }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" style="font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--verde-folha); background: transparent; color: var(--verde-folha); cursor: pointer;">
+              Atualizar Status
+            </button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p style="font-size: 0.85rem; color: var(--texto-suave);">Nenhum feedback de manutenção registrado ainda.</p>
+  {% endif %}
+</div>
+{% endblock %}

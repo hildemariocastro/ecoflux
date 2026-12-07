@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Guia de Separação de Resíduos</h2>
+  <p style="font-size: 0.85rem; color: var(--texto-suave); margin-bottom: 12px;">
+    Selecione uma categoria para conferir como preparar o material antes do descarte no PEV:
+  </p>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;">
+    <button type="button" class="btn-filtro active" data-filtro="TODOS" onclick="filtrarGuia('TODOS', this)">Todos</button>
+    {% for r in residuos %}
+      <button type="button" class="btn-filtro" data-filtro="{{ r.codigo }}" onclick="filtrarGuia('{{ r.codigo }}', this)">{{ r.nome }}</button>
+    {% endfor %}
+  </div>
+
+  {% for r in residuos %}
+    <div class="guia-item" data-codigo="{{ r.codigo }}" style="border-left: 4px solid {{ r.cor }}; padding: 10px 12px; margin-bottom: 12px; border-radius: 6px; background: rgba(0,0,0,0.02);">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+        <strong style="font-size: 0.95rem;">{{ r.nome }}</strong>
+        <span style="font-size: 0.75rem; font-weight: 700;">Decomposição: {{ r.decomposicao }}</span>
+      </div>
+      <p style="font-size: 0.82rem; margin: 6px 0;"><strong>Preparo:</strong> {{ r.dica_rapida }}</p>
+      <p style="font-size: 0.8rem; margin: 4px 0;"><strong>Aceitos:</strong> {{ r.pode | join(', ') }}</p>
+      <p style="font-size: 0.8rem; margin: 4px 0; color: var(--texto-suave);"><strong>Evitar:</strong> {{ r.nao_pode | join(', ') }}</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function filtrarGuia(codigo, botaoClicado) {
+    document.querySelectorAll('.btn-filtro').forEach(btn => btn.classList.remove('active'));
+    if (botaoClicado) botaoClicado.classList.add('active');
+
+    document.querySelectorAll('.guia-item').forEach(item => {
+      if (codigo === 'TODOS' || item.dataset.codigo === codigo) {
+        item.style.display = 'block';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+  }
+</script>
+{% endblock %}

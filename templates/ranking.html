@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  .podio-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    align-items: end;
+    margin-top: 12px;
+    margin-bottom: 6px;
+  }
+  .podio-box {
+    border-radius: 10px;
+    padding: 10px 6px;
+    text-align: center;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background: rgba(0, 0, 0, 0.02);
+  }
+  .podio-1 {
+    order: 2;
+    padding-top: 16px;
+    padding-bottom: 14px;
+    background: rgba(234, 161, 53, 0.16);
+    border-color: rgba(234, 161, 53, 0.55);
+  }
+  .podio-2 {
+    order: 1;
+    background: rgba(140, 155, 165, 0.14);
+  }
+  .podio-3 {
+    order: 3;
+    background: rgba(184, 115, 51, 0.13);
+  }
+  .podio-medalha {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+    background: var(--verde-folha);
+    color: #fff;
+  }
+  .podio-1 .podio-medalha {
+    background: #b87b14;
+  }
+  .podio-nome {
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    word-break: break-word;
+  }
+  .podio-curso {
+    font-size: 0.68rem;
+    color: var(--texto-suave);
+    margin-top: 2px;
+  }
+  .podio-pts {
+    margin-top: 6px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--verde-folha);
+  }
+  .linha-destaque {
+    background: rgba(46, 125, 50, 0.09);
+    font-weight: 700;
+  }
+  .barra-curso-bg {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .barra-curso-fill {
+    height: 100%;
+    background: var(--verde-folha);
+    border-radius: 999px;
+  }
+</style>
+
+<div class="card">
+  <h2>Resumo Geral do Campus (UFRPE)</h2>
+  <p style="font-size: 0.8rem; color: var(--texto-suave); margin-bottom: 10px;">
+    Impacto coletivo acumulado por todos os estudantes na plataforma:
+  </p>
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center;">
+    <div style="padding: 10px; border-radius: 8px; background: rgba(46, 125, 50, 0.1);">
+      <div style="font-size: 1.1rem; font-weight: 800; color: var(--verde-folha);">{{ impacto_campus.total_descartes }}</div>
+      <div style="font-size: 0.72rem;">Descartes</div>
+    </div>
+    <div style="padding: 10px; border-radius: 8px; background: rgba(46, 125, 50, 0.1);">
+      <div style="font-size: 1.1rem; font-weight: 800; color: var(--verde-folha);">{{ impacto_campus.total_kg }} kg</div>
+      <div style="font-size: 0.72rem;">Resíduos</div>
+    </div>
+    <div style="padding: 10px; border-radius: 8px; background: rgba(46, 125, 50, 0.1);">
+      <div style="font-size: 1.1rem; font-weight: 800; color: var(--verde-folha);">{{ impacto_campus.total_co2_kg }} kg</div>
+      <div style="font-size: 0.72rem;">CO₂ evitado</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Pódio da Sustentabilidade</h2>
+  <p style="font-size: 0.8rem; color: var(--texto-suave);">
+    Top 3 estudantes com maior pontuação acumulada na UFRPE:
+  </p>
+
+  {% if individual %}
+    <div class="podio-grid">
+      {% for u in individual[:3] %}
+        <div class="podio-box podio-{{ loop.index }}">
+          <div class="podio-medalha">{{ loop.index }}º LUGAR</div>
+          <div class="podio-nome">{{ u.nome }}</div>
+          <div class="podio-curso">{{ u.curso }}</div>
+          <div class="podio-pts">{{ u.saldo_pontos }} pts</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="font-size: 0.85rem; color: var(--texto-suave); margin-top: 8px;">Nenhum participante pontuou ainda.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Liderança Acadêmica</h2>
+  <table class="ranking-table">
+    <thead>
+      <tr>
+        <th>Pos</th>
+        <th>Aluno</th>
+        <th>Curso</th>
+        <th>Insígnias</th>
+        <th>Pts</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in individual %}
+      <tr class="{% if u.id == usuario_atual_id %}linha-destaque{% endif %}">
+        <td>
+          {% if loop.index == 1 %}🥇 #1
+          {% elif loop.index == 2 %}🥈 #2
+          {% elif loop.index == 3 %}🥉 #3
+          {% else %}#{{ loop.index }}
+          {% endif %}
+        </td>
+        <td>{{ u.nome }}</td>
+        <td>{{ u.curso }}</td>
+        <td>{{ u.total_badges }}</td>
+        <td>{{ u.saldo_pontos }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Placar por Cursos (Intercursos)</h2>
+  {% for c in cursos %}
+    <div style="padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.08);">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 0.85rem;">
+        <span>
+          <strong>#{{ loop.index }} {{ c.curso }}</strong>
+          <span style="font-size: 0.74rem; color: var(--texto-suave);">
+            ({{ c.total_alunos }} {% if c.total_alunos == 1 %}aluno{% else %}alunos{% endif %})
+          </span>
+        </span>
+        <strong style="color: var(--verde-folha);">{{ c.total_pontos or 0 }} pts</strong>
+      </div>
+      <div class="barra-curso-bg">
+        <div class="barra-curso-fill" style="width: {{ c.percentual }}%;"></div>
+      </div>
+    </div>
+  {% else %}
+    <p style="font-size: 0.85rem; color: var(--texto-suave);">Nenhum curso com pontuação registrada.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}
